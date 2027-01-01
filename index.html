@@ -1,0 +1,1052 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#eef0f2" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121417" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Blogger" />
+    <link rel="icon" href="data:," />
+    <title>Blogger Web App</title>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #eef0f2;
+        --surface: #ffffff;
+        --surface-2: #f6f7f8;
+        --ink: #1a1d21;
+        --ink-2: #5b636d;
+        --line: #d9dee3;
+        --accent: #e65100;
+        --accent-ink: #ffffff;
+        --accent-soft: #fdeee4;
+        --ok: #137333;
+        --ok-soft: #e2f2e6;
+        --err: #b3261e;
+        --err-soft: #fbe9e7;
+        --warn: #8a5a00;
+        --warn-soft: #fdf0d3;
+        --radius: 16px;
+        --shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 8px 24px rgba(16, 24, 40, .06);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #121417;
+          --surface: #1c1f24;
+          --surface-2: #24282f;
+          --ink: #eceef1;
+          --ink-2: #a3abb6;
+          --line: #333943;
+          --accent: #ff8a3d;
+          --accent-ink: #231303;
+          --accent-soft: #3a2718;
+          --ok: #7dd69a;
+          --ok-soft: #1d3325;
+          --err: #f2a49e;
+          --err-soft: #3d2220;
+          --warn: #f0c66d;
+          --warn-soft: #3a2f16;
+          --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px rgba(0, 0, 0, .35);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      main { max-width: 1080px; margin: 0 auto; padding: 20px 16px 40px; }
+      h1 { font-size: 28px; line-height: 1.15; margin: 8px 0 8px; letter-spacing: -.02em; }
+      h2 { font-size: 17px; margin: 0; letter-spacing: -.01em; }
+      p { margin: 0 0 12px; }
+      .lede { color: var(--ink-2); max-width: 34em; }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 20px;
+      }
+      label { display: block; font-size: 13px; font-weight: 600; color: var(--ink-2); margin: 0 0 6px; }
+      input[type="text"], select, textarea {
+        width: 100%;
+        font: inherit;
+        color: var(--ink);
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px 14px;
+        min-height: 48px;
+        appearance: none;
+      }
+      select {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 14px center;
+        padding-right: 38px;
+        font-weight: 600;
+      }
+      textarea { resize: vertical; }
+      input:focus, select:focus, textarea:focus {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+        border-color: transparent;
+      }
+      button {
+        font: inherit;
+        font-weight: 600;
+        min-height: 48px;
+        padding: 10px 18px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        color: var(--ink);
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      button:active { transform: translateY(1px); }
+      button:disabled { opacity: .45; cursor: default; transform: none; }
+      button.primary:disabled { background: var(--surface-2); border-color: var(--line); color: var(--ink-2); opacity: 1; }
+      button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      button.ghost { border-color: transparent; background: transparent; color: var(--ink-2); min-height: 44px; padding: 8px 12px; }
+      button.small { min-height: 40px; padding: 6px 14px; font-size: 14px; border-radius: 10px; }
+      a { color: var(--accent); font-weight: 600; }
+      [hidden] { display: none !important; }
+
+      /* Setup / sign-in */
+      .auth-wrap { max-width: 620px; margin: 0 auto; }
+      .steps { margin: 0 0 18px; padding-left: 22px; color: var(--ink-2); }
+      .steps li { margin-bottom: 8px; }
+      .steps strong { color: var(--ink); }
+      .origin-row { display: flex; gap: 8px; align-items: stretch; margin: 6px 0 18px; }
+      .origin-row code {
+        flex: 1; min-width: 0;
+        display: flex; align-items: center;
+        background: var(--surface-2);
+        border: 1px dashed var(--line);
+        border-radius: 12px;
+        padding: 10px 14px;
+        font: 14px ui-monospace, SFMono-Regular, Menlo, monospace;
+        overflow-wrap: anywhere;
+      }
+      .field-row { display: flex; gap: 8px; }
+      .field-row input { flex: 1; min-width: 0; font-size: 14px; }
+      .hint { font-size: 13px; color: var(--ink-2); margin-top: 8px; }
+      .saved-note { display: flex; align-items: center; gap: 8px; color: var(--ok); font-size: 14px; font-weight: 600; margin-top: 10px; }
+      .divider { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+      .signin-btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 17px; min-height: 54px; }
+      .g-mark {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 24px; height: 24px; border-radius: 50%;
+        background: var(--surface); color: #4285f4;
+        font-weight: 800; font-size: 16px; flex: none;
+      }
+      .fineprint { font-size: 13px; color: var(--ink-2); margin-top: 16px; }
+
+      /* Status banner */
+      .status {
+        border-radius: 12px;
+        padding: 12px 16px;
+        margin: 0 0 16px;
+        font-size: 15px;
+        display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap;
+      }
+      .status.ok { background: var(--ok-soft); color: var(--ok); }
+      .status.err { background: var(--err-soft); color: var(--err); }
+      .status.info { background: var(--accent-soft); color: var(--ink); }
+      .status a { color: inherit; text-decoration: underline; }
+
+      /* App layout */
+      .topbar { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; }
+      .topbar .blog-picker { flex: 1; min-width: 0; }
+      .topbar label { margin-bottom: 4px; }
+      .layout { display: grid; gap: 16px; grid-template-columns: 1fr; align-items: start; }
+      @media (min-width: 920px) {
+        .layout { grid-template-columns: minmax(0, 1.9fr) minmax(280px, 1fr); }
+        main { padding-top: 28px; }
+      }
+      .editor-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+      .mode-badge {
+        font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+        background: var(--accent-soft); color: var(--accent);
+        padding: 4px 10px; border-radius: 999px;
+      }
+      .dirty-dot { color: var(--warn); font-size: 13px; font-weight: 600; }
+      .editor-head .spacer { flex: 1; }
+      #titleInput {
+        font: 600 22px/1.3 Georgia, "Times New Roman", serif;
+        border: 0; border-radius: 0; padding: 6px 2px 12px;
+        border-bottom: 1px solid var(--line);
+        min-height: 0;
+      }
+      #titleInput:focus { outline: none; border-bottom: 2px solid var(--accent); padding-bottom: 11px; }
+      .toolbar { display: flex; gap: 6px; flex-wrap: wrap; margin: 14px 0 8px; }
+      .toolbar button {
+        min-height: 40px; min-width: 44px; padding: 6px 12px;
+        font-size: 14px; border-radius: 10px; background: var(--surface-2);
+      }
+      .toolbar .tb-b { font-weight: 800; }
+      .toolbar .tb-i { font-style: italic; font-family: Georgia, serif; }
+      #contentInput {
+        font: 15px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        min-height: 300px;
+      }
+      .meta-row { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; font-size: 13px; color: var(--ink-2); }
+      .labels-field { margin-top: 16px; }
+      .preview-frame {
+        width: 100%; min-height: 280px; margin-top: 12px;
+        border: 1px solid var(--line); border-radius: 12px; background: #fff;
+      }
+      .actions {
+        position: sticky;
+        bottom: calc(12px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        display: flex; gap: 10px; margin-top: 20px;
+        background: var(--surface);
+        padding: 10px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: var(--shadow);
+      }
+      .actions button { flex: 1; min-height: 52px; font-size: 16px; }
+      .actions button.primary { flex: 1.3; }
+
+      /* Recent posts */
+      .posts-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+      .post-list { list-style: none; margin: 0; padding: 0; }
+      .post-item { border-top: 1px solid var(--line); }
+      .post-item:first-child { border-top: 0; }
+      .post-btn {
+        width: 100%; text-align: left; border: 0; background: transparent;
+        padding: 12px 6px; min-height: 56px; border-radius: 10px;
+        display: block; font-weight: 400;
+      }
+      .post-btn:hover, .post-btn:focus-visible { background: var(--surface-2); }
+      .post-btn.current { background: var(--accent-soft); }
+      .post-title { font-weight: 600; font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
+      .post-meta { display: flex; gap: 8px; align-items: center; margin-top: 4px; font-size: 13px; color: var(--ink-2); flex-wrap: wrap; }
+      .badge { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; }
+      .badge.draft { background: var(--warn-soft); color: var(--warn); }
+      .badge.live { background: var(--ok-soft); color: var(--ok); }
+      .badge.scheduled { background: var(--accent-soft); color: var(--accent); }
+      .empty { color: var(--ink-2); font-size: 15px; padding: 14px 6px; }
+      .skeleton { color: var(--ink-2); padding: 14px 6px; font-size: 15px; }
+
+      /* Confirm dialog */
+      .overlay {
+        position: fixed; inset: 0; z-index: 50;
+        background: rgba(10, 12, 14, .5);
+        display: flex; align-items: center; justify-content: center;
+        padding: 20px;
+      }
+      .dialog { background: var(--surface); border-radius: var(--radius); padding: 22px; max-width: 400px; width: 100%; box-shadow: var(--shadow); }
+      .dialog p { color: var(--ink-2); }
+      .dialog-actions { display: flex; gap: 10px; margin-top: 18px; }
+      .dialog-actions button { flex: 1; }
+      .dialog-actions .danger { background: var(--err); border-color: var(--err); color: #fff; }
+      @media (prefers-color-scheme: dark) { .dialog-actions .danger { color: #2b0f0d; } }
+      @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <!-- ============ Setup / sign-in ============ -->
+      <section id="authView" class="auth-wrap">
+        <h1>Write to your blog, from your phone</h1>
+        <p class="lede">A simple personal editor for Blogger. Sign in with Google, pick your blog, write, publish — no app store, no subscription.</p>
+
+        <div id="authStatus" class="status info" role="status" aria-live="polite" hidden></div>
+
+        <div class="card">
+          <h2>One-time setup</h2>
+          <p class="hint" style="margin:6px 0 14px">This page signs in as you, using your own Google OAuth client. It takes a few minutes to create, once.</p>
+          <ol class="steps">
+            <li>In <strong>Google Cloud Console</strong>, create a project (or pick one) and enable the <strong>Blogger API</strong> under APIs &amp; Services → Library.</li>
+            <li>Go to APIs &amp; Services → <strong>Credentials</strong> → Create credentials → <strong>OAuth client ID</strong>, application type <strong>Web application</strong>. If asked, set up the consent screen first and add yourself as a test user.</li>
+            <li>Under <strong>Authorized JavaScript origins</strong>, add this page's origin exactly as shown:</li>
+          </ol>
+          <div class="origin-row">
+            <code id="originText">…</code>
+          </div>
+          <ol class="steps" start="4">
+            <li>Create the client, copy its <strong>Client ID</strong> (it ends in <code>.apps.googleusercontent.com</code>), and paste it here:</li>
+          </ol>
+
+          <label for="clientIdInput">Google OAuth Web Client ID</label>
+          <div class="field-row">
+            <input type="text" id="clientIdInput" placeholder="1234567890-abc….apps.googleusercontent.com"
+                   autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="url" />
+            <button type="button" id="saveClientBtn" class="primary">Save</button>
+          </div>
+          <p class="saved-note" id="savedNote" hidden>
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8.5l3.5 3.5 7-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Client ID saved on this device
+            <button type="button" id="removeClientBtn" class="ghost small" style="min-height:36px">Remove</button>
+          </p>
+
+          <hr class="divider" />
+
+          <button type="button" id="signInBtn" class="primary signin-btn" disabled>
+            <span class="g-mark" aria-hidden="true">G</span> Sign in with Google
+          </button>
+          <p class="fineprint">
+            Google may warn that the app isn't verified — that's expected for a personal client you created yourself; choose
+            <strong>Advanced → Continue</strong>. Your password never touches this page, and the access token stays in this
+            browser session only. Tip: use Safari's Share menu → <strong>Add to Home Screen</strong> to open this like an app.
+          </p>
+        </div>
+      </section>
+
+      <!-- ============ Signed-in app ============ -->
+      <section id="appView" hidden>
+        <div class="topbar">
+          <div class="blog-picker">
+            <label for="blogSelect">Blog</label>
+            <select id="blogSelect" aria-label="Choose a blog"></select>
+          </div>
+          <button type="button" id="signOutBtn" style="align-self:flex-end">Sign out</button>
+        </div>
+
+        <div id="appStatus" class="status info" role="status" aria-live="polite" hidden></div>
+
+        <div class="layout">
+          <div class="card" id="editorCard">
+            <div class="editor-head">
+              <span class="mode-badge" id="modeBadge">New post</span>
+              <span class="dirty-dot" id="dirtyNote" hidden>Unsaved changes</span>
+              <span class="spacer"></span>
+              <button type="button" id="newPostBtn" class="ghost small">+ New post</button>
+              <button type="button" id="cancelEditBtn" class="ghost small" hidden>Cancel editing</button>
+            </div>
+
+            <label for="titleInput" class="hint" style="margin:0">Title</label>
+            <input type="text" id="titleInput" placeholder="Post title" autocomplete="off" />
+
+            <div class="toolbar" role="toolbar" aria-label="Formatting">
+              <button type="button" data-wrap="b" class="tb-b" aria-label="Bold">B</button>
+              <button type="button" data-wrap="i" class="tb-i" aria-label="Italic">I</button>
+              <button type="button" data-wrap="h2">Heading</button>
+              <button type="button" data-wrap="link">Link</button>
+              <button type="button" data-wrap="quote">Quote</button>
+              <button type="button" data-wrap="list">List</button>
+              <button type="button" data-wrap="para">¶ Para</button>
+              <button type="button" id="previewBtn" aria-pressed="false">Preview</button>
+            </div>
+
+            <label for="contentInput" class="hint" style="margin:0">Content — plain text or HTML</label>
+            <textarea id="contentInput" rows="14" placeholder="Write your post… HTML is allowed, e.g. &lt;p&gt;Hello&lt;/p&gt;"></textarea>
+            <div class="meta-row">
+              <span id="wordCount">0 words</span>
+              <span id="editorNote"></span>
+            </div>
+
+            <div id="previewWrap"></div>
+
+            <div class="labels-field">
+              <label for="labelsInput">Labels (comma separated)</label>
+              <input type="text" id="labelsInput" placeholder="e.g. travel, food, singapore" autocomplete="off" autocapitalize="off" />
+            </div>
+
+            <div class="actions">
+              <button type="button" id="saveDraftBtn">Save draft</button>
+              <button type="button" id="publishBtn" class="primary">Publish</button>
+            </div>
+          </div>
+
+          <aside class="card" aria-label="Recent posts">
+            <div class="posts-head">
+              <h2>Recent posts</h2>
+              <button type="button" id="refreshBtn" class="ghost small" aria-label="Refresh post list">
+                <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Refresh
+              </button>
+            </div>
+            <ul class="post-list" id="postList"></ul>
+            <p class="empty" id="postEmpty" hidden>No posts yet. Write your first one in the editor.</p>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <!-- Discard-changes dialog -->
+    <div class="overlay" id="confirmOverlay" hidden>
+      <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMsg">
+        <h2 id="confirmTitle">Discard unsaved changes?</h2>
+        <p id="confirmMsg" style="margin-top:8px">You have edits that haven't been saved to Blogger yet.</p>
+        <div class="dialog-actions">
+          <button type="button" id="confirmKeepBtn">Keep editing</button>
+          <button type="button" id="confirmDiscardBtn" class="danger">Discard</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        'use strict';
+
+        var API_BASE = 'https://www.googleapis.com/blogger/v3';
+        var SCOPE = 'https://www.googleapis.com/auth/blogger';
+        var LS_CLIENT = 'bloggerApp.clientId';
+        var LS_BLOG = 'bloggerApp.blogId';
+        var SS_TOKEN = 'bloggerApp.accessToken';
+        var SS_EXPIRY = 'bloggerApp.tokenExpiry';
+
+        var $ = function (id) { return document.getElementById(id); };
+        var els = {
+          authView: $('authView'), appView: $('appView'),
+          authStatus: $('authStatus'), appStatus: $('appStatus'),
+          originText: $('originText'),
+          clientIdInput: $('clientIdInput'), saveClientBtn: $('saveClientBtn'),
+          savedNote: $('savedNote'), removeClientBtn: $('removeClientBtn'),
+          signInBtn: $('signInBtn'), signOutBtn: $('signOutBtn'),
+          blogSelect: $('blogSelect'),
+          modeBadge: $('modeBadge'), dirtyNote: $('dirtyNote'),
+          newPostBtn: $('newPostBtn'), cancelEditBtn: $('cancelEditBtn'),
+          titleInput: $('titleInput'), contentInput: $('contentInput'),
+          labelsInput: $('labelsInput'), wordCount: $('wordCount'),
+          editorNote: $('editorNote'), previewBtn: $('previewBtn'),
+          previewWrap: $('previewWrap'),
+          saveDraftBtn: $('saveDraftBtn'), publishBtn: $('publishBtn'),
+          refreshBtn: $('refreshBtn'), postList: $('postList'), postEmpty: $('postEmpty'),
+          confirmOverlay: $('confirmOverlay'),
+          confirmKeepBtn: $('confirmKeepBtn'), confirmDiscardBtn: $('confirmDiscardBtn')
+        };
+
+        var state = {
+          clientId: '',
+          token: '',
+          blogId: '',
+          editing: null,      // {id, status, url} of the post loaded in the editor
+          snapshot: '',       // serialized fields at last load/save, for dirty checks
+          busy: false,
+          previewOn: false
+        };
+
+        /* ---------- storage helpers (guarded: private mode may throw) ---------- */
+        function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+        function lsSet(k, v) { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} }
+        function ssGet(k) { try { return sessionStorage.getItem(k) || ''; } catch (e) { return ''; } }
+        function ssSet(k, v) { try { v ? sessionStorage.setItem(k, v) : sessionStorage.removeItem(k); } catch (e) {} }
+
+        /* ---------- status banners ---------- */
+        function showStatus(el, kind, message, link) {
+          el.className = 'status ' + kind;
+          el.textContent = '';
+          var span = document.createElement('span');
+          span.textContent = message;
+          el.appendChild(span);
+          if (link && link.href) {
+            var a = document.createElement('a');
+            a.href = link.href; a.target = '_blank'; a.rel = 'noopener';
+            a.textContent = link.text || 'View post';
+            el.appendChild(a);
+          }
+          el.hidden = false;
+        }
+        function authStatus(kind, msg) {
+          showStatus(els.authStatus, kind, msg);
+          if (kind === 'err') els.authStatus.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        }
+        function appStatus(kind, msg, link) {
+          showStatus(els.appStatus, kind, msg, link);
+          if (kind === 'err') els.appStatus.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+        function hideAppStatus() { els.appStatus.hidden = true; }
+
+        /* ---------- API ---------- */
+        function apiError(status, data) {
+          var msg = (data && data.error && data.error.message) || ('Request failed (' + status + ')');
+          var err = new Error(msg);
+          err.status = status;
+          return err;
+        }
+        function api(path, options) {
+          options = options || {};
+          var headers = { 'Authorization': 'Bearer ' + state.token };
+          var init = { method: options.method || 'GET', headers: headers };
+          if (options.body !== undefined) {
+            headers['Content-Type'] = 'application/json';
+            init.body = JSON.stringify(options.body);
+          }
+          return fetch(API_BASE + path, init).then(function (res) {
+            return res.text().then(function (text) {
+              var data = null;
+              try { data = text ? JSON.parse(text) : null; } catch (e) { /* non-JSON */ }
+              if (res.status === 401) {
+                sessionExpired();
+                throw apiError(401, data);
+              }
+              if (!res.ok) throw apiError(res.status, data);
+              return data;
+            });
+          }, function () {
+            throw new Error('Network error — check your connection and try again.');
+          });
+        }
+        function friendlyError(err) {
+          if (err && err.status === 403) {
+            return err.message + ' — check that the Blogger API is enabled in your Google Cloud project and that you signed in with the blog\u2019s Google account.';
+          }
+          return (err && err.message) || 'Something went wrong.';
+        }
+
+        /* ---------- auth ---------- */
+        function setToken(token, expiresInSec) {
+          state.token = token || '';
+          ssSet(SS_TOKEN, state.token);
+          ssSet(SS_EXPIRY, state.token ? String(Date.now() + Math.max(0, (expiresInSec || 3600) - 60) * 1000) : '');
+        }
+        function restoreToken() {
+          var token = ssGet(SS_TOKEN);
+          var expiry = parseInt(ssGet(SS_EXPIRY), 10) || 0;
+          if (token && expiry > Date.now()) { state.token = token; return true; }
+          setToken('');
+          return false;
+        }
+        function showAuth(message) {
+          els.appView.hidden = true;
+          els.authView.hidden = false;
+          if (message) authStatus('info', message);
+        }
+        function showApp() {
+          els.authView.hidden = true;
+          els.appView.hidden = false;
+        }
+        function sessionExpired() {
+          setToken('');
+          showAuth('Your Google session expired. Sign in again to keep writing — anything unsaved in the editor is still there when you return.');
+        }
+        function signIn() {
+          if (!state.clientId) { authStatus('err', 'Save your OAuth Client ID first.'); return; }
+          if (!window.google || !google.accounts || !google.accounts.oauth2) {
+            authStatus('err', 'Google sign-in is still loading — wait a moment and tap again. If it persists, check your connection.');
+            return;
+          }
+          setBusy(true);
+          authStatus('info', 'Opening Google sign-in…');
+          var client = google.accounts.oauth2.initTokenClient({
+            client_id: state.clientId,
+            scope: SCOPE,
+            callback: function (resp) {
+              setBusy(false);
+              if (resp && resp.access_token) {
+                setToken(resp.access_token, resp.expires_in);
+                els.authStatus.hidden = true;
+                showApp();
+                loadBlogs();
+              } else {
+                authStatus('err', 'Sign-in didn\u2019t complete' + (resp && resp.error ? ' (' + resp.error + ')' : '') + '. Try again.');
+              }
+            },
+            error_callback: function (err) {
+              setBusy(false);
+              var type = err && err.type;
+              if (type === 'popup_closed') {
+                authStatus('info', 'Sign-in window closed before finishing. Tap Sign in to try again.');
+              } else if (type === 'popup_failed_to_open') {
+                authStatus('err', 'The sign-in popup was blocked. Allow popups for this page, then try again.');
+              } else {
+                authStatus('err', 'Sign-in failed' + (type ? ' (' + type + ')' : '') + '. Check that this page\u2019s origin is listed under Authorized JavaScript origins for your client ID.');
+              }
+            }
+          });
+          client.requestAccessToken({ prompt: '' });
+        }
+        function signOut() {
+          guardDirty(function () {
+            var token = state.token;
+            setToken('');
+            state.blogId = '';
+            state.editing = null;
+            resetEditor();
+            els.postList.innerHTML = '';
+            if (token && window.google && google.accounts && google.accounts.oauth2) {
+              try { google.accounts.oauth2.revoke(token, function () {}); } catch (e) {}
+            }
+            showAuth('Signed out. Your Client ID is still saved on this device.');
+          });
+        }
+
+        /* ---------- setup screen ---------- */
+        function refreshSetupUI() {
+          var has = !!state.clientId;
+          els.savedNote.hidden = !has;
+          els.signInBtn.disabled = !has || state.busy;
+          if (has && document.activeElement !== els.clientIdInput) {
+            els.clientIdInput.value = state.clientId;
+          }
+        }
+        function saveClientId() {
+          var value = els.clientIdInput.value.trim();
+          if (!value) { authStatus('err', 'Paste your OAuth Client ID first.'); return; }
+          if (!/\.apps\.googleusercontent\.com$/.test(value)) {
+            authStatus('err', 'That doesn\u2019t look like a Web Client ID — it should end in .apps.googleusercontent.com. Copy it from Credentials in Google Cloud Console (not the client secret).');
+            return;
+          }
+          var changed = value !== state.clientId;
+          state.clientId = value;
+          lsSet(LS_CLIENT, value);
+          if (changed) setToken('');
+          refreshSetupUI();
+          authStatus('ok', 'Client ID saved. Now sign in with the Google account that owns your blog.');
+        }
+
+        /* ---------- blogs ---------- */
+        function loadBlogs() {
+          setBusy(true);
+          els.blogSelect.innerHTML = '';
+          var loading = document.createElement('option');
+          loading.textContent = 'Loading your blogs…';
+          els.blogSelect.appendChild(loading);
+          return api('/users/self/blogs').then(function (data) {
+            setBusy(false);
+            var blogs = (data && data.items) || [];
+            els.blogSelect.innerHTML = '';
+            if (!blogs.length) {
+              var none = document.createElement('option');
+              none.textContent = 'No blogs on this account';
+              els.blogSelect.appendChild(none);
+              state.blogId = '';
+              appStatus('err', 'No Blogger blogs were found for this Google account. Create one at blogger.com, or sign out and use a different account.');
+              renderPosts([]);
+              return;
+            }
+            blogs.forEach(function (blog) {
+              var opt = document.createElement('option');
+              opt.value = blog.id;
+              opt.textContent = blog.name || blog.url || ('Blog ' + blog.id);
+              els.blogSelect.appendChild(opt);
+            });
+            var saved = lsGet(LS_BLOG);
+            var pick = blogs.some(function (b) { return b.id === saved; }) ? saved : blogs[0].id;
+            els.blogSelect.value = pick;
+            state.blogId = pick;
+            lsSet(LS_BLOG, pick);
+            hideAppStatus();
+            loadPosts();
+          }).catch(function (err) {
+            setBusy(false);
+            if (err.status !== 401) appStatus('err', 'Couldn\u2019t load your blogs: ' + friendlyError(err));
+          });
+        }
+
+        /* ---------- recent posts ---------- */
+        function loadPosts() {
+          if (!state.blogId) return Promise.resolve();
+          els.postEmpty.hidden = true;
+          els.postList.innerHTML = '<li class="skeleton">Loading posts…</li>';
+          var base = '/blogs/' + encodeURIComponent(state.blogId) + '/posts?maxResults=15&fetchBodies=false';
+          var live = api(base);
+          var drafts = api(base + '&status=draft').catch(function (err) {
+            if (err.status === 401) throw err;
+            return { items: [] }; // drafts are a bonus; don't fail the whole list
+          });
+          return Promise.all([live, drafts]).then(function (results) {
+            var byId = {};
+            results.forEach(function (res) {
+              ((res && res.items) || []).forEach(function (post) { byId[post.id] = post; });
+            });
+            var posts = Object.keys(byId).map(function (id) { return byId[id]; });
+            posts.sort(function (a, b) {
+              return new Date(b.updated || b.published || 0) - new Date(a.updated || a.published || 0);
+            });
+            renderPosts(posts);
+          }).catch(function (err) {
+            els.postList.innerHTML = '';
+            if (err.status !== 401) appStatus('err', 'Couldn\u2019t load posts: ' + friendlyError(err));
+          });
+        }
+        function badgeFor(post) {
+          var status = (post.status || 'LIVE').toUpperCase();
+          if (status === 'DRAFT') return '<span class="badge draft">Draft</span>';
+          if (status === 'SCHEDULED') return '<span class="badge scheduled">Scheduled</span>';
+          return '<span class="badge live">Published</span>';
+        }
+        function formatDate(iso) {
+          if (!iso) return '';
+          var d = new Date(iso);
+          if (isNaN(d)) return '';
+          return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+        function renderPosts(posts) {
+          els.postList.innerHTML = '';
+          els.postEmpty.hidden = posts.length > 0;
+          posts.forEach(function (post) {
+            var li = document.createElement('li');
+            li.className = 'post-item';
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'post-btn' + (state.editing && state.editing.id === post.id ? ' current' : '');
+            var title = document.createElement('span');
+            title.className = 'post-title';
+            title.textContent = post.title || '(Untitled)';
+            var meta = document.createElement('span');
+            meta.className = 'post-meta';
+            meta.innerHTML = badgeFor(post);
+            var date = document.createElement('span');
+            date.textContent = formatDate(post.updated || post.published);
+            meta.appendChild(date);
+            if (post.labels && post.labels.length) {
+              var labels = document.createElement('span');
+              labels.textContent = post.labels.join(', ');
+              meta.appendChild(labels);
+            }
+            btn.appendChild(title);
+            btn.appendChild(meta);
+            btn.addEventListener('click', function () { openPost(post.id); });
+            li.appendChild(btn);
+            els.postList.appendChild(li);
+          });
+        }
+        function markCurrentInList() {
+          var buttons = els.postList.querySelectorAll('.post-btn');
+          buttons.forEach(function (b) { b.classList.remove('current'); });
+        }
+
+        /* ---------- editor ---------- */
+        function fieldValues() {
+          return {
+            title: els.titleInput.value,
+            content: els.contentInput.value,
+            labels: els.labelsInput.value
+          };
+        }
+        function takeSnapshot() {
+          state.snapshot = JSON.stringify(fieldValues());
+          refreshDirty();
+        }
+        function isDirty() {
+          return JSON.stringify(fieldValues()) !== state.snapshot;
+        }
+        function refreshDirty() {
+          els.dirtyNote.hidden = !isDirty();
+          var text = els.contentInput.value.replace(/<[^>]*>/g, ' ').trim();
+          var words = text ? text.split(/\s+/).length : 0;
+          els.wordCount.textContent = words + (words === 1 ? ' word' : ' words');
+          if (state.previewOn) updatePreview();
+        }
+        function refreshModeUI() {
+          var editing = state.editing;
+          if (!editing) {
+            els.modeBadge.textContent = 'New post';
+            els.cancelEditBtn.hidden = true;
+            els.saveDraftBtn.textContent = 'Save draft';
+            els.publishBtn.textContent = 'Publish';
+            els.editorNote.textContent = '';
+          } else if ((editing.status || '').toUpperCase() === 'DRAFT') {
+            els.modeBadge.textContent = 'Editing draft';
+            els.cancelEditBtn.hidden = false;
+            els.saveDraftBtn.textContent = 'Save draft';
+            els.publishBtn.textContent = 'Publish';
+            els.editorNote.textContent = '';
+          } else {
+            els.modeBadge.textContent = 'Editing published post';
+            els.cancelEditBtn.hidden = false;
+            els.saveDraftBtn.textContent = 'Save changes';
+            els.publishBtn.textContent = 'Update post';
+            els.editorNote.textContent = 'Saving updates the live post.';
+          }
+        }
+        function resetEditor() {
+          state.editing = null;
+          els.titleInput.value = '';
+          els.contentInput.value = '';
+          els.labelsInput.value = '';
+          refreshModeUI();
+          takeSnapshot();
+          markCurrentInList();
+        }
+        function loadIntoEditor(post) {
+          state.editing = { id: post.id, status: post.status || 'LIVE', url: post.url || '' };
+          els.titleInput.value = post.title || '';
+          els.contentInput.value = post.content || '';
+          els.labelsInput.value = (post.labels || []).join(', ');
+          refreshModeUI();
+          takeSnapshot();
+        }
+        function openPost(postId) {
+          if (state.editing && state.editing.id === postId && !isDirty()) {
+            els.editorCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            return;
+          }
+          guardDirty(function () {
+            setBusy(true);
+            appStatus('info', 'Loading post…');
+            api('/blogs/' + encodeURIComponent(state.blogId) + '/posts/' + encodeURIComponent(postId) + '?view=ADMIN')
+              .then(function (post) {
+                setBusy(false);
+                loadIntoEditor(post);
+                hideAppStatus();
+                loadPosts(); // refresh the "current" highlight
+                els.editorCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              })
+              .catch(function (err) {
+                setBusy(false);
+                if (err.status !== 401) appStatus('err', 'Couldn\u2019t open that post: ' + friendlyError(err));
+              });
+          });
+        }
+
+        function parseLabels() {
+          return els.labelsInput.value.split(',')
+            .map(function (s) { return s.trim(); })
+            .filter(Boolean);
+        }
+        function postBody() {
+          var body = {
+            kind: 'blogger#post',
+            title: els.titleInput.value.trim(),
+            content: els.contentInput.value,
+            labels: parseLabels()
+          };
+          if (state.editing) {
+            body.id = state.editing.id;
+            body.blog = { id: state.blogId };
+          }
+          return body;
+        }
+        function validate() {
+          if (!state.blogId) { appStatus('err', 'Pick a blog first.'); return false; }
+          if (!els.titleInput.value.trim() && !els.contentInput.value.trim()) {
+            appStatus('err', 'Write a title or some content first.');
+            els.titleInput.focus();
+            return false;
+          }
+          return true;
+        }
+        function save(wantPublish) {
+          if (state.busy || !validate()) return;
+          var blogPath = '/blogs/' + encodeURIComponent(state.blogId) + '/posts';
+          var wasEditing = !!state.editing;
+          var wasLive = wasEditing && (state.editing.status || '').toUpperCase() !== 'DRAFT';
+          setBusy(true);
+          appStatus('info', wantPublish ? 'Publishing…' : 'Saving…');
+
+          var request;
+          if (!wasEditing) {
+            request = api(blogPath + (wantPublish ? '' : '?isDraft=true'),
+              { method: 'POST', body: postBody() });
+          } else {
+            request = api(blogPath + '/' + encodeURIComponent(state.editing.id),
+              { method: 'PUT', body: postBody() }).then(function (post) {
+                if (wantPublish && !wasLive) {
+                  return api(blogPath + '/' + encodeURIComponent(post.id) + '/publish', { method: 'POST' })
+                    .then(function (published) { return published || post; }, function (err) {
+                      // The edit saved; only the publish step failed.
+                      loadIntoEditor(post);
+                      loadPosts();
+                      throw new Error('Saved as draft, but publishing failed: ' + friendlyError(err));
+                    });
+                }
+                return post;
+              });
+          }
+
+          request.then(function (post) {
+            setBusy(false);
+            if (post && post.id) {
+              loadIntoEditor({
+                id: post.id,
+                status: post.status || (wantPublish || wasLive ? 'LIVE' : 'DRAFT'),
+                url: post.url || '',
+                title: els.titleInput.value,
+                content: els.contentInput.value,
+                labels: parseLabels()
+              });
+            } else {
+              takeSnapshot();
+            }
+            var live = wantPublish || wasLive;
+            appStatus('ok',
+              live ? 'Published to your blog.' : 'Draft saved.',
+              live && post && post.url ? { href: post.url, text: 'View post' } : null);
+            loadPosts();
+          }).catch(function (err) {
+            setBusy(false);
+            if (err.status !== 401) appStatus('err', friendlyError(err));
+          });
+        }
+
+        /* ---------- formatting toolbar & preview ---------- */
+        function wrapSelection(before, after, placeholder) {
+          var ta = els.contentInput;
+          var start = ta.selectionStart, end = ta.selectionEnd;
+          var selected = ta.value.slice(start, end) || placeholder;
+          ta.value = ta.value.slice(0, start) + before + selected + after + ta.value.slice(end);
+          ta.focus();
+          var selStart = start + before.length;
+          ta.setSelectionRange(selStart, selStart + selected.length);
+          refreshDirty();
+        }
+        var wraps = {
+          b: function () { wrapSelection('<b>', '</b>', 'bold text'); },
+          i: function () { wrapSelection('<i>', '</i>', 'italic text'); },
+          h2: function () { wrapSelection('\n<h2>', '</h2>\n', 'Heading'); },
+          link: function () { wrapSelection('<a href="https://">', '</a>', 'link text'); },
+          quote: function () { wrapSelection('\n<blockquote>', '</blockquote>\n', 'Quote'); },
+          list: function () { wrapSelection('\n<ul>\n  <li>', '</li>\n</ul>\n', 'First item'); },
+          para: function () { wrapSelection('\n<p>', '</p>\n', 'Paragraph'); }
+        };
+        function escapeHtml(s) {
+          return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+        var previewFrame = null;
+        function updatePreview() {
+          if (!previewFrame) return;
+          var title = els.titleInput.value.trim();
+          previewFrame.srcdoc =
+            '<!doctype html><html><head><meta charset="utf-8">' +
+            '<meta name="viewport" content="width=device-width, initial-scale=1">' +
+            '<style>body{font:17px/1.65 Georgia,serif;color:#222;margin:0;padding:20px}' +
+            'h1{font-size:26px;line-height:1.25;margin:0 0 16px}img{max-width:100%;height:auto}' +
+            'blockquote{border-left:3px solid #e65100;margin:1em 0;padding-left:14px;color:#555}</style>' +
+            '</head><body>' +
+            (title ? '<h1>' + escapeHtml(title) + '</h1>' : '') +
+            els.contentInput.value +
+            '</body></html>';
+        }
+
+        /* ---------- discard confirmation ---------- */
+        var pendingDiscard = null;
+        function guardDirty(action) {
+          if (!isDirty()) { action(); return; }
+          pendingDiscard = action;
+          els.confirmOverlay.hidden = false;
+          els.confirmKeepBtn.focus();
+        }
+        els.confirmKeepBtn.addEventListener('click', function () {
+          els.confirmOverlay.hidden = true;
+          pendingDiscard = null;
+        });
+        els.confirmDiscardBtn.addEventListener('click', function () {
+          els.confirmOverlay.hidden = true;
+          var action = pendingDiscard;
+          pendingDiscard = null;
+          if (action) action();
+        });
+        els.confirmOverlay.addEventListener('click', function (e) {
+          if (e.target === els.confirmOverlay) {
+            els.confirmOverlay.hidden = true;
+            pendingDiscard = null;
+          }
+        });
+
+        /* ---------- busy state ---------- */
+        function setBusy(busy) {
+          state.busy = busy;
+          [els.saveDraftBtn, els.publishBtn, els.refreshBtn, els.newPostBtn,
+           els.cancelEditBtn, els.signOutBtn, els.blogSelect].forEach(function (el) {
+            el.disabled = busy;
+          });
+          refreshSetupUI();
+        }
+
+        /* ---------- wiring ---------- */
+        els.originText.textContent = window.location.origin || '(this page\u2019s origin)';
+        els.saveClientBtn.addEventListener('click', saveClientId);
+        els.clientIdInput.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') { e.preventDefault(); saveClientId(); }
+        });
+        els.clientIdInput.addEventListener('input', function () {
+          // Editing the field after saving means sign-in should wait for Save.
+          if (els.clientIdInput.value.trim() !== state.clientId) {
+            els.signInBtn.disabled = true;
+          } else {
+            refreshSetupUI();
+          }
+        });
+        els.removeClientBtn.addEventListener('click', function () {
+          state.clientId = '';
+          lsSet(LS_CLIENT, '');
+          setToken('');
+          els.clientIdInput.value = '';
+          refreshSetupUI();
+          authStatus('info', 'Client ID removed from this device.');
+        });
+        els.signInBtn.addEventListener('click', signIn);
+        els.signOutBtn.addEventListener('click', signOut);
+
+        els.blogSelect.addEventListener('change', function () {
+          var next = els.blogSelect.value;
+          var previous = state.blogId;
+          guardDirty(function () {
+            state.blogId = next;
+            lsSet(LS_BLOG, next);
+            resetEditor();
+            hideAppStatus();
+            loadPosts();
+          });
+          if (isDirty()) els.blogSelect.value = previous; // dialog open; restore until confirmed
+          // If the user confirms the discard, re-apply the choice:
+          var original = pendingDiscard;
+          if (original) {
+            pendingDiscard = function () { els.blogSelect.value = next; original(); };
+          }
+        });
+
+        [els.titleInput, els.contentInput, els.labelsInput].forEach(function (el) {
+          el.addEventListener('input', refreshDirty);
+        });
+        document.querySelectorAll('[data-wrap]').forEach(function (btn) {
+          btn.addEventListener('click', function () { wraps[btn.getAttribute('data-wrap')](); });
+        });
+        els.previewBtn.addEventListener('click', function () {
+          state.previewOn = !state.previewOn;
+          els.previewBtn.setAttribute('aria-pressed', String(state.previewOn));
+          els.previewBtn.textContent = state.previewOn ? 'Hide preview' : 'Preview';
+          if (state.previewOn) {
+            previewFrame = document.createElement('iframe');
+            previewFrame.className = 'preview-frame';
+            previewFrame.title = 'Post preview';
+            previewFrame.setAttribute('sandbox', '');
+            els.previewWrap.appendChild(previewFrame);
+            updatePreview();
+          } else if (previewFrame) {
+            previewFrame.remove();
+            previewFrame = null;
+          }
+        });
+        els.saveDraftBtn.addEventListener('click', function () { save(false); });
+        els.publishBtn.addEventListener('click', function () { save(true); });
+        els.newPostBtn.addEventListener('click', function () {
+          guardDirty(function () {
+            resetEditor();
+            hideAppStatus();
+            els.titleInput.focus();
+            els.editorCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        });
+        els.cancelEditBtn.addEventListener('click', function () {
+          guardDirty(function () {
+            resetEditor();
+            appStatus('info', 'Editing cancelled — the editor is ready for a new post.');
+          });
+        });
+        els.refreshBtn.addEventListener('click', function () {
+          if (state.blogId) loadPosts(); else loadBlogs();
+        });
+        window.addEventListener('beforeunload', function (e) {
+          if (isDirty()) { e.preventDefault(); e.returnValue = ''; }
+        });
+
+        /* ---------- init ---------- */
+        state.clientId = lsGet(LS_CLIENT);
+        refreshSetupUI();
+        resetEditor();
+        if (state.clientId && restoreToken()) {
+          showApp();
+          loadBlogs();
+        } else {
+          showAuth('');
+        }
+      })();
+    </script>
+  </body>
+</html>
