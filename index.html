@@ -338,6 +338,8 @@
               <button type="button" data-wrap="list">List</button>
               <button type="button" data-wrap="para">¶ Para</button>
               <button type="button" id="previewBtn" aria-pressed="false">Preview</button>
+              <button type="button" id="photoBtn">📷 Add photo</button>
+              <input type="file" id="photoInput" accept="image/*" hidden />
             </div>
 
             <label for="contentInput" class="hint" style="margin:0">Content — plain text or HTML</label>
@@ -996,6 +998,37 @@
         });
         document.querySelectorAll('[data-wrap]').forEach(function (btn) {
           btn.addEventListener('click', function () { wraps[btn.getAttribute('data-wrap')](); });
+        });
+        /* Add photo: shrink on-device and embed in the post (Blogger API has no image upload) */
+        var photoBtn = $('photoBtn'), photoInput = $('photoInput');
+        photoBtn.addEventListener('click', function () { photoInput.click(); });
+        photoInput.addEventListener('change', function () {
+          var file = photoInput.files && photoInput.files[0];
+          photoInput.value = '';
+          if (!file) return;
+          appStatus('ok', 'Adding photo…');
+          var url = URL.createObjectURL(file);
+          var img = new Image();
+          img.onload = function () {
+            URL.revokeObjectURL(url);
+            var maxW = 1200;
+            var scale = Math.min(1, maxW / img.naturalWidth);
+            var canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.naturalWidth * scale);
+            canvas.height = Math.round(img.naturalHeight * scale);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            var dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+            var ta = els.contentInput;
+            var pos = ta.selectionStart || ta.value.length;
+            var tag = '\n<p><img src="' + dataUrl + '" alt="" style="max-width:100%;height:auto" /></p>\n';
+            ta.value = ta.value.slice(0, pos) + tag + ta.value.slice(pos);
+            ta.focus();
+            refreshDirty();
+            if (state.previewOn) updatePreview();
+            appStatus('ok', 'Photo added. Tap Preview to see it.');
+          };
+          img.onerror = function () { URL.revokeObjectURL(url); appStatus('err', 'Could not read that photo. Try another.'); };
+          img.src = url;
         });
         els.previewBtn.addEventListener('click', function () {
           state.previewOn = !state.previewOn;
