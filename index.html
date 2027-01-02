@@ -324,6 +324,7 @@
               <span class="spacer"></span>
               <button type="button" id="newPostBtn" class="ghost small">+ New post</button>
               <button type="button" id="cancelEditBtn" class="ghost small" hidden>Cancel editing</button>
+              <button type="button" id="deletePostBtn" class="ghost small" hidden style="color:#d32f2f">🗑 Delete post</button>
             </div>
 
             <label for="titleInput" class="hint" style="margin:0">Title</label>
@@ -409,8 +410,8 @@
           savedNote: $('savedNote'), removeClientBtn: $('removeClientBtn'),
           signInBtn: $('signInBtn'), signOutBtn: $('signOutBtn'),
           blogSelect: $('blogSelect'),
-          modeBadge: $('modeBadge'), dirtyNote: $('dirtyNote'),
-          newPostBtn: $('newPostBtn'), cancelEditBtn: $('cancelEditBtn'),
+          modeBadge: $('modeBadge'), dirtyNote: $('dirtyNote'), editorCard: $('editorCard'),
+          newPostBtn: $('newPostBtn'), cancelEditBtn: $('cancelEditBtn'), deletePostBtn: $('deletePostBtn'),
           titleInput: $('titleInput'), contentInput: $('contentInput'),
           labelsInput: $('labelsInput'), wordCount: $('wordCount'),
           editorNote: $('editorNote'), previewBtn: $('previewBtn'),
@@ -739,18 +740,21 @@
           if (!editing) {
             els.modeBadge.textContent = 'New post';
             els.cancelEditBtn.hidden = true;
+            els.deletePostBtn.hidden = true;
             els.saveDraftBtn.textContent = 'Save draft';
             els.publishBtn.textContent = 'Publish';
             els.editorNote.textContent = '';
           } else if ((editing.status || '').toUpperCase() === 'DRAFT') {
             els.modeBadge.textContent = 'Editing draft';
             els.cancelEditBtn.hidden = false;
+            els.deletePostBtn.hidden = false;
             els.saveDraftBtn.textContent = 'Save draft';
             els.publishBtn.textContent = 'Publish';
             els.editorNote.textContent = '';
           } else {
             els.modeBadge.textContent = 'Editing published post';
             els.cancelEditBtn.hidden = false;
+            els.deletePostBtn.hidden = false;
             els.saveDraftBtn.textContent = 'Save changes';
             els.publishBtn.textContent = 'Update post';
             els.editorNote.textContent = 'Saving updates the live post.';
@@ -1055,6 +1059,22 @@
             els.titleInput.focus();
             els.editorCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
           });
+        });
+        els.deletePostBtn.addEventListener('click', function () {
+          if (!state.editing) return;
+          var title = els.titleInput.value.trim() || 'this post';
+          if (!confirm('Delete "' + title + '" permanently? This cannot be undone.')) return;
+          setBusy(true);
+          api('/blogs/' + encodeURIComponent(state.blogId) + '/posts/' + encodeURIComponent(state.editing.id), { method: 'DELETE' })
+            .then(function () {
+              setBusy(false);
+              resetEditor();
+              appStatus('ok', 'Post deleted.');
+              loadPosts();
+            }).catch(function (err) {
+              setBusy(false);
+              if (err.status !== 401) appStatus('err', friendlyError(err));
+            });
         });
         els.cancelEditBtn.addEventListener('click', function () {
           guardDirty(function () {
